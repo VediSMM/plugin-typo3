@@ -1,0 +1,22 @@
+# VediSMM for TYPO3
+
+VediSMM for TYPO3 sends page content to VediSMM as social media drafts. Editors can reuse TYPO3 page copy and pass it to VediSMM publishing workflows with version-aware idempotency.
+
+## Requirements
+
+- TYPO3 12.4 LTS or TYPO3 13.
+- PHP 8.1 or newer.
+- A VediSMM account and a personal access token with `posts:write`, `posts:publish`, `accounts:read`, and `groups:read` scopes.
+
+## Installation
+
+1. Build or download `vedismm-typo3-1.0.0.zip`.
+2. Install it through Extension Manager or Composer as `vedismm/plugin-typo3`.
+3. Configure the API base URL as `https://vedismm.ru/api/v1`.
+4. Store the personal access token in extension settings.
+
+Official marketplace: [TYPO3 Extension Repository](https://extensions.typo3.org/).
+
+## Security notes
+
+Backend submit actions require a TYPO3 backend user and CSRF token. API tokens are excluded from site configuration exports via the extension settings store.

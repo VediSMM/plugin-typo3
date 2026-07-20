@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vedismm-typo3-package.XXXXXX")"
+DIST_DIR="$ROOT/dist"
+ZIPBALL="$DIST_DIR/vedismm-typo3-1.0.0.zip"
+trap 'rm -rf "$BUILD_DIR"' EXIT
+
+required_files=(
+  "composer.json"
+  "ext_emconf.php"
+  "Configuration/Services.yaml"
+  "Classes/Service/SubmissionService.php"
+  "Resources/Private/Language/ru.locallang.xlf"
+  "docs/en/guide.md"
+  "docs/ru/guide.md"
+  "marketplace/en/listing.md"
+  "marketplace/ru/listing.md"
+  "docker-compose.yml"
+  "tests/fake-api/router.php"
+  "tests/smoke.sh"
+  ".github/workflows/ci.yml"
+)
+
+fail() {
+  printf 'package check failed: %s\n' "$1" >&2
+  exit 1
+}
+
+command -v zip >/dev/null 2>&1 || fail "zip command is required"
+
+for file in "${required_files[@]}"; do
+  [[ -f "$ROOT/$file" ]] || fail "missing $file"
+done
+
+grep -q '"extension-key": "vedismm"' "$ROOT/composer.json" || fail "TYPO3 extension key missing"
+grep -q "'typo3' => '12.4.0-13.4.99'" "$ROOT/ext_emconf.php" || fail "TYPO3 version constraint missing"
+grep -q 'VediSMM account' "$ROOT/marketplace/en/listing.md" || fail "listing misses external account disclosure"
+
+mkdir -p "$BUILD_DIR/vedismm" "$DIST_DIR"
+rm -f "$ZIPBALL"
+cp "$ROOT/composer.json" "$ROOT/ext_emconf.php" "$BUILD_DIR/vedismm/"
+cp -R "$ROOT/Classes" "$ROOT/Configuration" "$ROOT/Resources" "$BUILD_DIR/vedismm/"
+
+(
+  cd "$BUILD_DIR"
+  zip -qr "$ZIPBALL" vedismm
+)
+
+entries="$(zipinfo -1 "$ZIPBALL")"
+printf '%s\n' "$entries" | grep -q '^vedismm/ext_emconf.php$' || fail "archive misses ext_emconf.php"
+printf '%s\n' "$entries" | grep -q '^vedismm/Resources/Private/Language/ru.locallang.xlf$' || fail "archive misses Russian language file"
+printf '%s\n' "$entries" | grep -q '^vedismm/tests/' && fail "archive contains tests"
+
+printf 'Built %s\n' "$ZIPBALL"
