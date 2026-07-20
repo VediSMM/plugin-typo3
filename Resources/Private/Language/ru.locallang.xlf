@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2">
+  <file source-language="en" target-language="ru" datatype="plaintext" original="messages" date="2026-07-21T00:00:00Z">
+    <body>
+      <trans-unit id="module.title">
+        <source>VediSMM</source>
+        <target>VediSMM</target>
+      </trans-unit>
+      <trans-unit id="module.description">
+        <source>Send TYPO3 page content to VediSMM drafts.</source>
+        <target>Отправляйте страницы TYPO3 в черновики VediSMM.</target>
+      </trans-unit>
+      <trans-unit id="button.send">
+        <source>Send to VediSMM</source>
+        <target>Отправить в VediSMM</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

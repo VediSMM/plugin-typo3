@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace VediSMM\Typo3\Domain;
+
+final class DraftInput
+{
+    /**
+     * @param list<int> $accountIds
+     * @param list<int> $groupIds
+     * @param list<int> $mediaIds
+     * @param array<string, scalar|null> $metadata
+     */
+    public function __construct(
+        private readonly string $title,
+        private readonly string $content,
+        private readonly ?string $link,
+        private readonly array $accountIds,
+        private readonly array $groupIds,
+        private readonly array $mediaIds,
+        private readonly array $metadata,
+    ) {
+    }
+
+    /**
+     * @return array{title: string, content: string, link: string|null, account_ids: list<int>, group_ids: list<int>, media_ids: list<int>, metadata: array<string, scalar|null>}
+     */
+    public function toArray(): array
+    {
+        return [
+            'title' => $this->title,
+            'content' => $this->content,
+            'link' => $this->link,
+            'account_ids' => $this->accountIds,
+            'group_ids' => $this->groupIds,
+            'media_ids' => $this->mediaIds,
+            'metadata' => $this->metadata,
+        ];
+    }
+}

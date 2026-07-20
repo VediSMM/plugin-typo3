@@ -1,0 +1,11 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  VediSMM\Typo3\:
+    resource: '../Classes/*'
+
+  VediSMM\Typo3\Controller\SubmissionController:
+    public: true

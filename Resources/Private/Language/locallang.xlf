@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2">
+  <file source-language="en" datatype="plaintext" original="messages" date="2026-07-21T00:00:00Z">
+    <body>
+      <trans-unit id="module.title">
+        <source>VediSMM</source>
+      </trans-unit>
+      <trans-unit id="module.description">
+        <source>Send TYPO3 page content to VediSMM drafts.</source>
+      </trans-unit>
+      <trans-unit id="button.send">
+        <source>Send to VediSMM</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
