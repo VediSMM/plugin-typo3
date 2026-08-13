@@ -2,6 +2,87 @@
 
 declare(strict_types=1);
 
+if (!class_exists('Doctrine\\DBAL\\ParameterType')) {
+    eval(<<<'PHP'
+namespace Doctrine\DBAL;
+final class ParameterType
+{
+    public const INTEGER = 1;
+}
+PHP);
+}
+
+if (!class_exists('TYPO3\\CMS\\Core\\Database\\ConnectionPool')) {
+    eval(<<<'PHP'
+namespace TYPO3\CMS\Core\Database;
+class ConnectionPool
+{
+    /** @param array<string,array<int,array<string,mixed>>> $rows */
+    public function __construct(private array $rows = []) {}
+    public function getQueryBuilderForTable(string $table): object
+    {
+        return new \Typo3TestQueryBuilder($this->rows[$table] ?? []);
+    }
+}
+PHP);
+}
+
+if (!class_exists('TYPO3\\CMS\\Core\\Site\\SiteFinder')) {
+    eval(<<<'PHP'
+namespace TYPO3\CMS\Core\Site;
+class SiteFinder
+{
+    public function __construct(private string $base = '') {}
+    public function getSiteByPageId(int $pageId): object
+    {
+        return new \Typo3TestSite($this->base);
+    }
+}
+PHP);
+}
+
+final class Typo3TestQueryBuilder
+{
+    /** @param array<int,array<string,mixed>> $rows */
+    public function __construct(private readonly array $rows) {}
+    public function select(string ...$fields): static { return $this; }
+    public function from(string $table): static { return $this; }
+    public function where(mixed ...$predicates): static { return $this; }
+    public function orderBy(string $field): static { return $this; }
+    public function createNamedParameter(mixed $value, mixed $type = null): mixed { return $value; }
+    public function expr(): object
+    {
+        return new class {
+            public function eq(string $field, mixed $value): array { return [$field, $value]; }
+        };
+    }
+    public function executeQuery(): object
+    {
+        $rows = $this->rows;
+        return new class($rows) {
+            /** @param array<int,array<string,mixed>> $rows */
+            public function __construct(private readonly array $rows) {}
+            /** @return array<string,mixed>|false */
+            public function fetchAssociative(): array|false { return $this->rows[0] ?? false; }
+            /** @return array<int,array<string,mixed>> */
+            public function fetchAllAssociative(): array { return $this->rows; }
+        };
+    }
+}
+
+final class Typo3TestSite
+{
+    public function __construct(private readonly string $base) {}
+    public function getBase(): object
+    {
+        $base = $this->base;
+        return new class($base) {
+            public function __construct(private readonly string $base) {}
+            public function __toString(): string { return $this->base; }
+        };
+    }
+}
+
 require __DIR__ . '/bootstrap.php';
 
 $calls = [];
@@ -77,6 +158,39 @@ typo3_check('settings store keeps token out of site configuration export',
     && str_contains($settingsSource, 'TYPO3_CONF_VARS')
     && str_contains($settingsSource, 'redactTokenForExport'));
 
+$pageProviderClass = 'VediSMM\\Typo3\\Service\\PageDataProvider';
+typo3_check('page data provider exists', class_exists($pageProviderClass));
+if (class_exists($pageProviderClass)) {
+    $pageProvider = new $pageProviderClass(
+        new \TYPO3\CMS\Core\Database\ConnectionPool([
+            'pages' => [[
+                'uid' => 42,
+                'pid' => 1,
+                'title' => 'Selected page',
+                'slug' => '/selected-page',
+                'tstamp' => 1784595600,
+            ]],
+            'tt_content' => [
+                ['header' => 'First section', 'bodytext' => '<p>First body</p>'],
+                ['header' => '', 'bodytext' => '<p>Second body</p>'],
+            ],
+        ]),
+        new \TYPO3\CMS\Core\Site\SiteFinder('https://example.test/'),
+    );
+    $loadedPage = $pageProvider->load(42);
+    typo3_check('provider loads selected page, ordered content and site base',
+        $loadedPage === [
+            'uid' => 42,
+            'pid' => 1,
+            'title' => 'Selected page',
+            'slug' => '/selected-page',
+            'tstamp' => 1784595600,
+            'bodytext' => "First section\nFirst body\n\nSecond body",
+            'site_url' => 'https://example.test/',
+        ],
+        $loadedPage);
+}
+
 $modulePath = dirname(__DIR__) . '/Configuration/Backend/Modules.php';
 $module = is_file($modulePath) ? require $modulePath : [];
 $routes = require dirname(__DIR__) . '/Configuration/Backend/Routes.php';
@@ -94,10 +208,21 @@ typo3_check('native backend module exposes accessible dependent tracking checkbo
     && str_contains($script, 'source.checked = false')
     && str_contains($script, 'source.disabled = !shorten.checked'));
 
+$formControllerSource = (string) file_get_contents(dirname(__DIR__) . '/Classes/Controller/TrackingOptionsController.php');
+typo3_check('backend form carries the selected page UID into submission',
+    str_contains($formControllerSource, "getQueryParams()")
+    && str_contains($formControllerSource, "assign('pageId'")
+    && str_contains($template, 'name="page_id"')
+    && str_contains($template, 'value="{pageId}"'));
+
 $controllerSource = (string) file_get_contents(dirname(__DIR__) . '/Classes/Controller/SubmissionController.php');
 typo3_check('submit endpoint uses TYPO3 native route token and POST boundary',
     ($routes['vedismm_submit_page']['methods'] ?? null) === ['POST']
     && !isset($routes['vedismm_submit_page']['access'])
     && !str_contains($controllerSource, 'csrfToken'));
+typo3_check('submit endpoint reloads page data instead of trusting hidden content',
+    str_contains($controllerSource, 'PageDataProvider')
+    && str_contains($controllerSource, "['page_id']")
+    && str_contains($controllerSource, '->load('));
 
 typo3_finish();

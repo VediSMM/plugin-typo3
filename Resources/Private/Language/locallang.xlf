@@ -24,7 +24,7 @@
         <source>Add network source</source>
       </trans-unit>
       <trans-unit id="tracking.source.help">
-        <source>Add automatic per-network attribution. Requires link shortening; existing UTM parameters follow the documented precedence rules.</source>
+        <source>Requires shortening. If utm_source is absent, add utm_source=&lt;network&gt; and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=&lt;network&gt;.</source>
       </trans-unit>
     </body>
   </file>

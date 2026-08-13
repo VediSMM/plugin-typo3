@@ -21,10 +21,13 @@ final class TrackingOptionsController
 
     public function formAction(ServerRequestInterface $request): ResponseInterface
     {
+        $query = $request->getQueryParams();
+        $pageId = max(0, (int) ($query['id'] ?? 0));
         $this->pageRenderer->loadJavaScriptModule('@vedismm/TrackingOptions.js');
         $view = $this->moduleTemplateFactory->create($request);
         $view->setTitle('VediSMM');
         $view->assign('submitUrl', (string) $this->uriBuilder->buildUriFromRoute('vedismm_submit_page'));
+        $view->assign('pageId', $pageId);
 
         return $view->renderResponse('Submission/TrackingOptions');
     }

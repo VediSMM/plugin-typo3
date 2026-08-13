@@ -31,8 +31,8 @@
         <target>Добавлять источник-соцсеть</target>
       </trans-unit>
       <trans-unit id="tracking.source.help">
-        <source>Add automatic per-network attribution. Requires link shortening; existing UTM parameters follow the documented precedence rules.</source>
-        <target>Добавлять автоматическую атрибуцию по соцсети. Требует сокращения ссылок; существующие UTM-параметры обрабатываются по описанным правилам приоритета.</target>
+        <source>Requires shortening. If utm_source is absent, add utm_source=&lt;network&gt; and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=&lt;network&gt;.</source>
+        <target>Требует сокращения. Если utm_source отсутствует, добавить utm_source=&lt;network&gt; и сохранить существующий utm_term. Если utm_source уже есть, сохранить его и заменить либо добавить один utm_term=&lt;network&gt;.</target>
       </trans-unit>
     </body>
   </file>
