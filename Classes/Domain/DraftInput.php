@@ -26,7 +26,7 @@ final class DraftInput
     }
 
     /**
-     * @return array{title: string, content: string, link: string|null, account_ids: list<int>, group_ids: list<int>, media_ids: list<int>, metadata: array<string, scalar|null>, options: array{tracking: array{shorten_links: bool, add_source: bool}}}
+     * @return array{title: string, content: string, link: string|null, account_ids: list<int>, group_ids: list<int>, media_ids: list<int>, options: array{tracking: array{shorten_links: bool, add_source: bool}}}
      */
     public function toArray(): array
     {
@@ -37,7 +37,6 @@ final class DraftInput
             'account_ids' => $this->accountIds,
             'group_ids' => $this->groupIds,
             'media_ids' => $this->mediaIds,
-            'metadata' => $this->metadata,
             'options' => [
                 'tracking' => [
                     'shorten_links' => $this->shortenLinks,

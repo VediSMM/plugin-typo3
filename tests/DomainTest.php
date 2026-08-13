@@ -57,15 +57,18 @@ typo3_check('page mapper normalizes DraftInput',
     && $mapped['content'] === 'Hello TYPO3'
     && $mapped['link'] === 'https://example.test/news/typo3-vedismm'
     && $mapped['account_ids'] === [101]
-    && $mapped['group_ids'] === [201]
-    && $mapped['metadata']['cms'] === 'typo3'
-    && $mapped['metadata']['source_table'] === 'pages');
+    && $mapped['group_ids'] === [201]);
 
 typo3_check('tracking options default to explicit false values',
     ($mapped['options']['tracking'] ?? null) === [
         'shorten_links' => false,
         'add_source' => false,
     ]);
+typo3_check('TYPO3 request body contains only canonical PostCreateRequest fields',
+    array_keys($mapped) === [
+        'title', 'content', 'link', 'account_ids', 'group_ids', 'media_ids', 'options',
+    ],
+    array_keys($mapped));
 
 $direct = new \VediSMM\Typo3\Domain\DraftInput(
     'Title',
