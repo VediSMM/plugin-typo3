@@ -8,10 +8,15 @@ $root = dirname(__DIR__);
 $requiredFiles = [
     'ext_emconf.php',
     'Configuration/Services.yaml',
+    'Configuration/Backend/Modules.php',
     'Configuration/Backend/Routes.php',
+    'Configuration/JavaScriptModules.php',
     'Classes/Controller/SubmissionController.php',
+    'Classes/Controller/TrackingOptionsController.php',
     'Resources/Private/Language/locallang.xlf',
     'Resources/Private/Language/ru.locallang.xlf',
+    'Resources/Private/Templates/Submission/TrackingOptions.html',
+    'Resources/Public/JavaScript/TrackingOptions.js',
 ];
 foreach ($requiredFiles as $file) {
     typo3_check("{$file} exists", is_file($root . '/' . $file));
@@ -56,13 +61,73 @@ typo3_check('page mapper normalizes DraftInput',
     && $mapped['metadata']['cms'] === 'typo3'
     && $mapped['metadata']['source_table'] === 'pages');
 
+typo3_check('tracking options default to explicit false values',
+    ($mapped['options']['tracking'] ?? null) === [
+        'shorten_links' => false,
+        'add_source' => false,
+    ]);
+
+$direct = new \VediSMM\Typo3\Domain\DraftInput(
+    'Title',
+    'Body',
+    'https://example.test/original?utm_source=editor',
+    [],
+    [],
+    [],
+    [],
+    true,
+    true,
+);
+$directPayload = $direct->toArray();
+typo3_check('direct DraftInput exposes nested tracking options without rewriting its link',
+    ($directPayload['options']['tracking'] ?? null) === [
+        'shorten_links' => true,
+        'add_source' => true,
+    ]
+    && $directPayload['link'] === 'https://example.test/original?utm_source=editor'
+    && !array_key_exists('shorten_links', $directPayload)
+    && !array_key_exists('add_source', $directPayload));
+
+$clamped = new \VediSMM\Typo3\Domain\DraftInput('Title', 'Body', null, [], [], [], [], false, true);
+typo3_check('DraftInput clamps source attribution when shortening is off',
+    ($clamped->toArray()['options']['tracking'] ?? null) === [
+        'shorten_links' => false,
+        'add_source' => false,
+    ]);
+
+$acceptedTrueValues = [true, 1, '1'];
+foreach ($acceptedTrueValues as $value) {
+    $tracking = \VediSMM\Typo3\Service\ContentMapper::fromPage(
+        ['uid' => 42, 'title' => 'Title'],
+        ['shorten_links' => $value, 'add_source' => $value],
+    )->toArray()['options']['tracking'] ?? null;
+    typo3_check('mapper accepts the native checked value ' . var_export($value, true), $tracking === [
+        'shorten_links' => true,
+        'add_source' => true,
+    ]);
+}
+
+$rejectedTruthyValues = ['true', 'on', 'yes', 2, '0', false, null];
+foreach ($rejectedTruthyValues as $value) {
+    $tracking = \VediSMM\Typo3\Service\ContentMapper::fromPage(
+        ['uid' => 42, 'title' => 'Title'],
+        ['shorten_links' => $value, 'add_source' => true],
+    )->toArray()['options']['tracking'] ?? null;
+    typo3_check('mapper rejects non-native truthy value ' . var_export($value, true), $tracking === [
+        'shorten_links' => false,
+        'add_source' => false,
+    ]);
+}
+
 typo3_check('idempotency key uses TYPO3 table uid and tstamp',
     \VediSMM\Typo3\Domain\Idempotency::forAction('install-abc', 'pages', 42, 1784595600, 'draft') === 'cms:install-abc:pages:42:1784595600:draft');
 
 $controllerSource = (string) file_get_contents($root . '/Classes/Controller/SubmissionController.php');
-typo3_check('controller uses backend permission and request token checks',
+$formControllerSource = (string) file_get_contents($root . '/Classes/Controller/TrackingOptionsController.php');
+typo3_check('controller leaves CSRF validation to TYPO3 backend routing',
     str_contains($controllerSource, 'assertBackendAccess')
-    && str_contains($controllerSource, 'csrfToken')
-    && str_contains($controllerSource, 'BackendUserAuthentication'));
+    && str_contains($controllerSource, 'BackendUserAuthentication')
+    && str_contains($formControllerSource, "buildUriFromRoute('vedismm_submit_page')")
+    && !str_contains($controllerSource, 'csrfToken'));
 
 typo3_finish();

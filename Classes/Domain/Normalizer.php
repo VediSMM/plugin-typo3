@@ -6,6 +6,11 @@ namespace VediSMM\Typo3\Domain;
 
 final class Normalizer
 {
+    public static function checkbox(mixed $value): bool
+    {
+        return in_array($value, [true, 1, '1'], true);
+    }
+
     public static function text(mixed $value): string
     {
         $text = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');

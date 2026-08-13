@@ -9,3 +9,6 @@ services:
 
   VediSMM\Typo3\Controller\SubmissionController:
     public: true
+
+  VediSMM\Typo3\Controller\TrackingOptionsController:
+    public: true

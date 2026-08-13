@@ -11,12 +11,13 @@ final class ContentMapper
 {
     /**
      * @param array<string, mixed> $page
-     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>} $selection
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed} $selection
      */
     public static function fromPage(array $page, array $selection): DraftInput
     {
         $title = Normalizer::text($page['title'] ?? 'TYPO3 page');
         $content = Normalizer::text($page['bodytext'] ?? '') ?: $title;
+        $shortenLinks = Normalizer::checkbox($selection['shorten_links'] ?? false);
 
         return new DraftInput(
             $title,
@@ -32,6 +33,8 @@ final class ContentMapper
                 'pid' => (string) ($page['pid'] ?? ''),
                 'source_version' => (string) ($page['tstamp'] ?? '1'),
             ],
+            $shortenLinks,
+            $shortenLinks && Normalizer::checkbox($selection['add_source'] ?? false),
         );
     }
 }

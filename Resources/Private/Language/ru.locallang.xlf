@@ -14,6 +14,26 @@
         <source>Send to VediSMM</source>
         <target>Отправить в VediSMM</target>
       </trans-unit>
+      <trans-unit id="tracking.legend">
+        <source>Tracking links</source>
+        <target>Трекинговые ссылки</target>
+      </trans-unit>
+      <trans-unit id="tracking.shorten.label">
+        <source>Shorten links</source>
+        <target>Сокращать ссылки</target>
+      </trans-unit>
+      <trans-unit id="tracking.shorten.help">
+        <source>Create a separate short link for each target network.</source>
+        <target>Создавать отдельную короткую ссылку для каждой целевой соцсети.</target>
+      </trans-unit>
+      <trans-unit id="tracking.source.label">
+        <source>Add network source</source>
+        <target>Добавлять источник-соцсеть</target>
+      </trans-unit>
+      <trans-unit id="tracking.source.help">
+        <source>Add automatic per-network attribution. Requires link shortening; existing UTM parameters follow the documented precedence rules.</source>
+        <target>Добавлять автоматическую атрибуцию по соцсети. Требует сокращения ссылок; существующие UTM-параметры обрабатываются по описанным правилам приоритета.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

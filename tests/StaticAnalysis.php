@@ -25,4 +25,27 @@ foreach ($files as $file) {
         exit(1);
     }
 }
+
+$sourceChecks = [
+    'Classes/Domain/DraftInput.php' => ["'options' => [", "'shorten_links' =>", "'add_source' => \$this->shortenLinks && \$this->addSource"],
+    'Classes/Domain/Normalizer.php' => ["in_array(\$value, [true, 1, '1'], true)"],
+    'Classes/Service/ContentMapper.php' => ['Normalizer::checkbox', '$shortenLinks && Normalizer::checkbox'],
+    'Configuration/Backend/Routes.php' => ["'methods' => ['POST']"],
+    'Configuration/Backend/Modules.php' => ['TrackingOptionsController::class', "'access' => 'admin'"],
+    'Resources/Private/Templates/Submission/TrackingOptions.html' => ['name="selection[shorten_links]"', 'name="selection[add_source]"', 'aria-describedby=', 'disabled'],
+    'Resources/Public/JavaScript/TrackingOptions.js' => ['source.checked = false', 'source.disabled = !shorten.checked'],
+    'docs/en/guide.md' => ['If `utm_source`', 'replaces every existing `utm_term`'],
+    'docs/ru/guide.md' => ['Если `utm_source`', 'все существующие `utm_term` заменяются'],
+];
+
+foreach ($sourceChecks as $relativePath => $needles) {
+    $source = (string) file_get_contents($root . '/' . $relativePath);
+    foreach ($needles as $needle) {
+        if (!str_contains($source, $needle)) {
+            echo "Static contract check failed: {$relativePath} misses {$needle}\n";
+            exit(1);
+        }
+    }
+}
+
 echo 'Static analysis checked ' . count($files) . " PHP files.\n";

@@ -1,0 +1,46 @@
+<form action="{submitUrl}" method="post" data-vedismm-tracking-form>
+    <fieldset class="form-section">
+        <legend><f:translate key="tracking.legend" /></legend>
+
+        <div class="form-check">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                id="vedismm-shorten-links"
+                name="selection[shorten_links]"
+                value="1"
+                aria-describedby="vedismm-shorten-links-help"
+                data-vedismm-shorten-links
+            >
+            <label class="form-check-label" for="vedismm-shorten-links">
+                <f:translate key="tracking.shorten.label" />
+            </label>
+            <p class="form-text" id="vedismm-shorten-links-help">
+                <f:translate key="tracking.shorten.help" />
+            </p>
+        </div>
+
+        <div class="form-check">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                id="vedismm-add-source"
+                name="selection[add_source]"
+                value="1"
+                aria-describedby="vedismm-add-source-help"
+                data-vedismm-add-source
+                disabled
+            >
+            <label class="form-check-label" for="vedismm-add-source">
+                <f:translate key="tracking.source.label" />
+            </label>
+            <p class="form-text" id="vedismm-add-source-help">
+                <f:translate key="tracking.source.help" />
+            </p>
+        </div>
+    </fieldset>
+
+    <button class="btn btn-primary" type="submit">
+        <f:translate key="button.send" />
+    </button>
+</form>

@@ -21,7 +21,7 @@ final class SubmissionController
     {
         $backendUser = $GLOBALS['BE_USER'] ?? null;
         $payload = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        $this->assertBackendAccess($backendUser, (string) ($payload['csrfToken'] ?? ''));
+        $this->assertBackendAccess($backendUser);
 
         $result = $this->submissionService->submitPage(
             is_array($payload['page'] ?? null) ? $payload['page'] : [],
@@ -32,13 +32,10 @@ final class SubmissionController
         return new JsonResponse($result);
     }
 
-    private function assertBackendAccess(mixed $backendUser, string $csrfToken): void
+    private function assertBackendAccess(mixed $backendUser): void
     {
         if (!$backendUser instanceof BackendUserAuthentication || !$backendUser->isAdmin()) {
             throw new RuntimeException('vedismm_permission_denied');
-        }
-        if ($csrfToken === '') {
-            throw new RuntimeException('vedismm_invalid_csrf');
         }
     }
 }

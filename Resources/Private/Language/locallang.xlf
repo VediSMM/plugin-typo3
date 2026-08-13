@@ -11,6 +11,21 @@
       <trans-unit id="button.send">
         <source>Send to VediSMM</source>
       </trans-unit>
+      <trans-unit id="tracking.legend">
+        <source>Tracking links</source>
+      </trans-unit>
+      <trans-unit id="tracking.shorten.label">
+        <source>Shorten links</source>
+      </trans-unit>
+      <trans-unit id="tracking.shorten.help">
+        <source>Create a separate short link for each target network.</source>
+      </trans-unit>
+      <trans-unit id="tracking.source.label">
+        <source>Add network source</source>
+      </trans-unit>
+      <trans-unit id="tracking.source.help">
+        <source>Add automatic per-network attribution. Requires link shortening; existing UTM parameters follow the documented precedence rules.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

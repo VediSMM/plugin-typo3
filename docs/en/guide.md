@@ -20,3 +20,20 @@ Official marketplace: [TYPO3 Extension Repository](https://extensions.typo3.org/
 ## Security notes
 
 Backend submit actions require a TYPO3 backend user and CSRF token. API tokens are excluded from site configuration exports via the extension settings store.
+
+## Tracking Links
+
+The VediSMM backend module contains native **Shorten links** and **Add network
+source** checkboxes. Both default to off. The source control is disabled and
+cleared while shortening is off, and server mapping repeats that dependency
+check. Values are sent only under `options.tracking`; the extension neither
+rewrites page URLs nor stores generated-link state. The form action is built by
+TYPO3's backend `UriBuilder`, and the backend route dispatcher validates its
+native route token before the submission controller is invoked.
+
+VediSMM creates a separate short link for each target network. With source
+attribution enabled, if a non-empty `utm_source` is absent, VediSMM adds
+`utm_source=<network>` and preserves an existing `utm_term`. If `utm_source`
+exists, VediSMM preserves it and replaces every existing `utm_term` (or adds
+one) with exactly one `utm_term=<network>`. Other query parameters, encoded
+values, their order, and the fragment remain unchanged.
