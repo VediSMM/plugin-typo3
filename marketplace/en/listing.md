@@ -4,7 +4,7 @@ VediSMM connects TYPO3 editorial content with social media publishing. Editors c
 
 ## Highlights
 
-- Map TYPO3 page title, body text, slug and metadata to VediSMM draft input.
+- Map TYPO3 page title, body text and slug to VediSMM draft input.
 - Version-aware idempotency keys based on `pages.uid` and `tstamp`.
 - Backend permission and CSRF checks.
 - English and Russian localization files.

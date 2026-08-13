@@ -4,7 +4,7 @@ VediSMM связывает редакционный контент TYPO3 с пу
 
 ## Возможности
 
-- Маппинг title, body text, slug и metadata страницы TYPO3 в draft input VediSMM.
+- Маппинг title, body text и slug страницы TYPO3 в draft input VediSMM.
 - Идемпотентные ключи по `pages.uid` и `tstamp`.
 - Проверки backend-доступа и CSRF.
 - Английская и русская локализация.
