@@ -6,6 +6,24 @@ services:
 
   VediSMM\Typo3\:
     resource: '../Classes/*'
+    exclude:
+      - '../Classes/Domain/*'
+      - '../Classes/Service/VediSMMGateway.php'
+      - '../Classes/Service/SubmissionService.php'
+      - '../Classes/Service/Typo3Transport.php'
+
+  VediSMM\Typo3\Service\VediSMMServiceFactory:
+    arguments:
+      $extensionConfiguration: '@TYPO3\CMS\Core\Configuration\ExtensionConfiguration'
+      $requestFactory: '@TYPO3\CMS\Core\Http\RequestFactory'
+
+  VediSMM\Typo3\Service\VediSMMGateway:
+    factory: ['@VediSMM\Typo3\Service\VediSMMServiceFactory', 'createGateway']
+
+  VediSMM\Typo3\Service\SubmissionService:
+    factory: ['@VediSMM\Typo3\Service\VediSMMServiceFactory', 'createSubmissionService']
+    arguments:
+      $gateway: '@VediSMM\Typo3\Service\VediSMMGateway'
 
   VediSMM\Typo3\Controller\SubmissionController:
     public: true

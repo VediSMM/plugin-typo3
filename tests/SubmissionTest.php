@@ -41,6 +41,38 @@ class SiteFinder
 PHP);
 }
 
+if (!class_exists('TYPO3\\CMS\\Core\\Configuration\\ExtensionConfiguration')) {
+    eval(<<<'PHP'
+namespace TYPO3\CMS\Core\Configuration;
+class ExtensionConfiguration
+{
+    /** @param array<string,mixed> $settings */
+    public function __construct(private array $settings = []) {}
+    public function get(string $extension, string $path = ''): mixed
+    {
+        if ($extension !== 'vedismm') { return []; }
+        return $path === '' ? $this->settings : ($this->settings[$path] ?? null);
+    }
+}
+PHP);
+}
+
+if (!class_exists('TYPO3\\CMS\\Core\\Http\\RequestFactory')) {
+    eval(<<<'PHP'
+namespace TYPO3\CMS\Core\Http;
+class RequestFactory
+{
+    /** @param callable(string,string,array<string,mixed>):object $handler */
+    public function __construct(private mixed $handler) {}
+    /** @param array<string,mixed> $options */
+    public function request(string $uri, string $method = 'GET', array $options = []): object
+    {
+        return ($this->handler)($uri, $method, $options);
+    }
+}
+PHP);
+}
+
 final class Typo3TestQueryBuilder
 {
     /** @param array<int,array<string,mixed>> $rows */
@@ -157,6 +189,79 @@ typo3_check('settings store keeps token out of site configuration export',
     str_contains($settingsSource, 'saveApiToken')
     && str_contains($settingsSource, 'TYPO3_CONF_VARS')
     && str_contains($settingsSource, 'redactTokenForExport'));
+
+$diRequests = [];
+$requestFactory = new \TYPO3\CMS\Core\Http\RequestFactory(
+    static function (string $uri, string $method, array $options) use (&$diRequests): object {
+        $diRequests[] = compact('uri', 'method', 'options');
+        return new class {
+            public function getStatusCode(): int { return 201; }
+            /** @return array<string,array<int,string>> */
+            public function getHeaders(): array { return ['Request-Id' => ['di-draft'], 'ETag' => ['"v1"']]; }
+            public function getBody(): object
+            {
+                return new class {
+                    public function __toString(): string { return '{"data":{"id":707,"status":"draft","version":1}}'; }
+                };
+            }
+        };
+    },
+);
+$factoryClass = 'VediSMM\\Typo3\\Service\\VediSMMServiceFactory';
+$transportClass = 'VediSMM\\Typo3\\Service\\Typo3Transport';
+typo3_check('TYPO3 explicit service factory and HTTP transport exist',
+    class_exists($factoryClass) && class_exists($transportClass));
+if (class_exists($factoryClass)) {
+    $serviceFactory = new $factoryClass(
+        new \TYPO3\CMS\Core\Configuration\ExtensionConfiguration([
+            'apiToken' => 'extension-token',
+            'apiBaseUrl' => 'https://api.example.test/v1',
+            'installationId' => 'typo3-configured',
+        ]),
+        $requestFactory,
+    );
+    $factoryGateway = $serviceFactory->createGateway();
+    $factoryService = $serviceFactory->createSubmissionService($factoryGateway);
+    $factoryService->submitPage(
+        ['uid' => 55, 'title' => 'Factory page', 'tstamp' => 11],
+        ['shorten_links' => '1', 'add_source' => '1'],
+        ['has_permission' => true, 'csrf_valid' => true, 'action' => 'draft'],
+    );
+}
+typo3_check('configured TYPO3 DI graph reaches HTTP with token, install ID and nested tracking',
+    ($diRequests[0]['uri'] ?? null) === 'https://api.example.test/v1/posts'
+    && ($diRequests[0]['method'] ?? null) === 'POST'
+    && ($diRequests[0]['options']['headers']['Authorization'] ?? null) === 'Bearer extension-token'
+    && ($diRequests[0]['options']['headers']['Idempotency-Key'] ?? null) === 'cms:typo3-configured:pages:55:11:draft'
+    && ($diRequests[0]['options']['json']['options']['tracking'] ?? null) === ['shorten_links' => true, 'add_source' => true]
+    && !array_key_exists('shorten_links', $diRequests[0]['options']['json'] ?? [])
+    && !array_key_exists('add_source', $diRequests[0]['options']['json'] ?? []),
+    $diRequests[0] ?? null);
+
+$requestsBeforeMissingToken = count($diRequests);
+try {
+    if (class_exists($factoryClass)) {
+        (new $factoryClass(
+            new \TYPO3\CMS\Core\Configuration\ExtensionConfiguration(['apiToken' => '']),
+            $requestFactory,
+        ))->createGateway();
+    }
+    typo3_check('missing TYPO3 token fails closed', false);
+} catch (RuntimeException $exception) {
+    typo3_check('missing TYPO3 token fails closed',
+        $exception->getMessage() === 'vedismm_token_not_configured'
+        && count($diRequests) === $requestsBeforeMissingToken);
+}
+
+$servicesYaml = (string) file_get_contents(dirname(__DIR__) . '/Configuration/Services.yaml');
+typo3_check('TYPO3 service definitions explicitly factory-bind scalar constructors',
+    str_contains($servicesYaml, 'VediSMMServiceFactory')
+    && str_contains($servicesYaml, 'ExtensionConfiguration')
+    && str_contains($servicesYaml, 'RequestFactory')
+    && str_contains($servicesYaml, "'../Classes/Domain/*'")
+    && str_contains($servicesYaml, "'../Classes/Service/Typo3Transport.php'")
+    && str_contains($servicesYaml, 'createGateway')
+    && str_contains($servicesYaml, 'createSubmissionService'));
 
 $pageProviderClass = 'VediSMM\\Typo3\\Service\\PageDataProvider';
 typo3_check('page data provider exists', class_exists($pageProviderClass));

@@ -5,6 +5,8 @@
 - Add explicit nested tracking options with strict TYPO3 form-value normalization.
 - Add an accessible backend module form with dependent link-shortening controls and native route-token validation.
 - Reload the selected page and its content records server-side before a tracking form submission reaches VediSMM.
+- Bind the configured token, API base URL, installation ID, and TYPO3 request
+  factory explicitly into the native controller service graph.
 - Document the tracking dependency, unchanged-input guarantee, and exact UTM precedence in English and Russian.
 - Initialize the independent TYPO3 plugin repository boundary.
 - Add distribution, contribution, and security documents.

@@ -15,6 +15,8 @@ required_files=(
   "Configuration/Backend/Routes.php"
   "Configuration/JavaScriptModules.php"
   "Classes/Service/SubmissionService.php"
+  "Classes/Service/Typo3Transport.php"
+  "Classes/Service/VediSMMServiceFactory.php"
   "Resources/Private/Templates/Submission/TrackingOptions.html"
   "Resources/Public/JavaScript/TrackingOptions.js"
   "Resources/Private/Language/ru.locallang.xlf"
