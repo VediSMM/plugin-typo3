@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-dev
+## 1.1.0 - 2026-08-15
 
 - Add explicit nested tracking options with strict TYPO3 form-value normalization.
 - Add an accessible backend module form with dependent link-shortening controls and native route-token validation.

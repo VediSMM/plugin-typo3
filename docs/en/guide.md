@@ -10,7 +10,7 @@ VediSMM for TYPO3 sends page content to VediSMM as social media drafts. Editors 
 
 ## Installation
 
-1. Build or download `vedismm-typo3-1.0.0.zip`.
+1. Build or download `vedismm-typo3-1.1.0.zip`.
 2. Install it through Extension Manager or Composer as `vedismm/plugin-typo3`.
 3. Configure the API base URL as `https://vedismm.ru/api/v1`.
 4. Store the personal access token in extension settings.

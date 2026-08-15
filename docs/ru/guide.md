@@ -10,7 +10,7 @@ VediSMM для TYPO3 отправляет содержимое страниц в
 
 ## Установка
 
-1. Соберите или скачайте `vedismm-typo3-1.0.0.zip`.
+1. Соберите или скачайте `vedismm-typo3-1.1.0.zip`.
 2. Установите расширение через Extension Manager или Composer как `vedismm/plugin-typo3`.
 3. Укажите API base URL `https://vedismm.ru/api/v1`.
 4. Сохраните персональный токен в настройках расширения.
