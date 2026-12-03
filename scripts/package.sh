@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vedismm-typo3-package.XXXXXX")"
 DIST_DIR="$ROOT/dist"
-ZIPBALL="$DIST_DIR/vedismm-typo3-1.1.0.zip"
+ZIPBALL="$DIST_DIR/vedismm-typo3-1.2.0.zip"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 required_files=(

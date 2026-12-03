@@ -56,7 +56,10 @@ final class VediSMMGateway
         ];
 
         if (is_callable($this->transport)) {
-            return ($this->transport)($request);
+            $response = ($this->transport)($request);
+            self::requireSuccess($response);
+
+            return $response;
         }
 
         $context = stream_context_create([
@@ -69,6 +72,7 @@ final class VediSMMGateway
                 )),
                 'content' => json_encode($body, JSON_THROW_ON_ERROR),
                 'ignore_errors' => true,
+                'follow_location' => 0,
                 'timeout' => 15,
             ],
         ]);
@@ -81,6 +85,37 @@ final class VediSMMGateway
             throw new RuntimeException('vedismm_invalid_response');
         }
 
-        return ['headers' => [], 'body' => $decoded];
+        $status = null;
+        foreach ((function_exists('http_get_last_response_headers') ? http_get_last_response_headers() : ($http_response_header ?? [])) ?? [] as $header) {
+            if (preg_match('/^HTTP\/\S+\s+([0-9]{3})/', $header, $matches) === 1) {
+                $status = (int) $matches[1];
+            }
+        }
+        $result = ['status' => $status ?? $decoded['status'] ?? (is_array($decoded['data'] ?? null) ? 200 : 502), 'headers' => [], 'body' => $decoded];
+        self::requireSuccess($result);
+
+        return $result;
+    }
+
+    /** @param array<string,mixed> $response */
+    private static function requireSuccess(array $response): void
+    {
+        $body = is_array($response['body'] ?? null) ? $response['body'] : [];
+        $status = (int) ($response['status'] ?? $body['status'] ?? 200);
+        if ($status >= 200 && $status < 300) {
+            return;
+        }
+
+        $message = match (true) {
+            ($body['code'] ?? null) === 'inactive_account' =>
+                'VediSMM requires attention for a connected social account. Check or reconnect it at https://vedismm.ru/app/accounts.',
+            $status === 401 => 'VediSMM rejected the API token. Update it in the integration settings.',
+            $status === 403 => 'VediSMM denied the operation. Check the API token permissions.',
+            ($body['code'] ?? null) === 'provider_unavailable' =>
+                'VediSMM could not reach the social network. It is temporarily unavailable.',
+            default => "VediSMM rejected the request (HTTP {$status}).",
+        };
+
+        throw new RuntimeException($message, $status);
     }
 }

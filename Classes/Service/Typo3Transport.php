@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace VediSMM\Typo3\Service;
 
-use RuntimeException;
 use TYPO3\CMS\Core\Http\RequestFactory;
 
 final class Typo3Transport
@@ -29,12 +28,10 @@ final class Typo3Transport
             ],
         );
         $status = (int) $response->getStatusCode();
-        if ($status < 200 || $status >= 300) {
-            throw new RuntimeException('vedismm_http_error_' . $status);
-        }
         $decoded = json_decode((string) $response->getBody(), true);
 
         return [
+            'status' => $status,
             'headers' => self::headers($response->getHeaders()),
             'body' => is_array($decoded) ? $decoded : [],
         ];

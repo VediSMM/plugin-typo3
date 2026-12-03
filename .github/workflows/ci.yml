@@ -14,6 +14,7 @@ jobs:
           php-version: "8.3"
       - run: composer validate --strict
       - run: composer test
+      - run: php tests/ApiProblemTest.php
       - run: composer phpstan
       - run: bash scripts/package.sh --check
       - run: bash tests/smoke.sh
