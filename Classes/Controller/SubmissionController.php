@@ -36,7 +36,7 @@ final class SubmissionController
             $selection = is_array($payload['selection'] ?? null) ? $payload['selection'] : [];
             $result = $this->factory->createSubmissionService($gateway)->submitPage(
                 $page,
-                array_intersect_key($selection, ['shorten_links' => true, 'add_source' => true]),
+                array_intersect_key($selection, ['shorten_links' => true, 'add_source' => true, 'vk_message_button' => true]),
                 ['has_permission' => true, 'csrf_valid' => true, 'action' => 'draft'],
             );
             return new JsonResponse(['post_id' => $result['post_id']]);

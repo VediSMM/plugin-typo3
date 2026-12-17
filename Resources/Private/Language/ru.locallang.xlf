@@ -90,6 +90,14 @@
         <source>Draft ready. Nothing was published to social networks.</source>
         <target>Черновик готов. В соцсетях ничего не опубликовано.</target>
       </trans-unit>
+      <trans-unit id="vk.button">
+        <source>VK “Message community” button</source>
+        <target>Кнопка ВК «Написать сообществу»</target>
+      </trans-unit>
+      <trans-unit id="vk.help">
+        <source>Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.</source>
+        <target>В черновике ВедиSMM выберите сообщество, подключённое через VK ID, включите сообщения в ВК и добавьте от 1 до 10 фото.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

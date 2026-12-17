@@ -68,6 +68,12 @@
       <trans-unit id="ready">
         <source>Draft ready. Nothing was published to social networks.</source>
       </trans-unit>
+      <trans-unit id="vk.button">
+        <source>VK “Message community” button</source>
+      </trans-unit>
+      <trans-unit id="vk.help">
+        <source>Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>
