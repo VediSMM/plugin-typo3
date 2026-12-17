@@ -133,4 +133,11 @@ typo3_check('controller leaves CSRF validation to TYPO3 backend routing',
     && str_contains($formControllerSource, "buildUriFromRoute('vedismm_submit_page')")
     && !str_contains($controllerSource, 'csrfToken'));
 
+$buttonDraft = \VediSMM\Typo3\Service\ContentMapper::fromPage([], ['vk_message_button' => '1'])->toArray();
+$plainDraft = \VediSMM\Typo3\Service\ContentMapper::fromPage([], ['vk_message_button' => '0'])->toArray();
+typo3_check('VK community button is opt-in, top-level and independent of link tracking',
+    ($buttonDraft['vk_message_button'] ?? false) === true && !isset($plainDraft['vk_message_button'])
+    && !isset($buttonDraft['options']['tracking']['vk_message_button'])
+    && $buttonDraft['options'] === $plainDraft['options']);
+
 typo3_finish();

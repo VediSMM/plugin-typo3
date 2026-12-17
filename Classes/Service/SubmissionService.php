@@ -17,7 +17,7 @@ final class SubmissionService
 
     /**
      * @param array<string, mixed> $page
-     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed} $selection
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed, vk_message_button?: mixed} $selection
      * @param array{has_permission?: bool, csrf_valid?: bool, action?: string} $context
      * @return array<string, mixed>
      */
@@ -26,9 +26,11 @@ final class SubmissionService
         $this->assertAuthorized($context);
         $uid = (int) ($page['uid'] ?? 0);
         $version = (int) ($page['tstamp'] ?? 1);
+        $input = ContentMapper::fromPage($page, $selection)->toArray();
         $draftResponse = $this->gateway->createDraft(
-            ContentMapper::fromPage($page, $selection)->toArray(),
-            Idempotency::forAction($this->installId, 'pages', $uid, $version, 'draft'),
+            $input,
+            Idempotency::forAction($this->installId, 'pages', $uid, $version, 'draft')
+                . (!empty($input['vk_message_button']) ? ':vk-message' : ''),
         );
         $data = $draftResponse['body']['data'] ?? [];
         $postId = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);

@@ -310,8 +310,10 @@ typo3_check('native backend module exposes accessible dependent tracking checkbo
     isset($module['web_vedismm']['routes']['_default'])
     && str_contains($template, 'name="selection[shorten_links]"')
     && str_contains($template, 'name="selection[add_source]"')
-    && substr_count($template, 'value="1"') === 2
-    && substr_count($template, 'aria-describedby=') === 2
+    && str_contains($template, 'name="selection[vk_message_button]"')
+    && str_contains($template, 'id="vedismm-vk-help"')
+    && substr_count($template, 'value="1"') === 3
+    && substr_count($template, 'aria-describedby=') === 3
     && str_contains($template, 'disabled')
     && str_contains($script, 'source.checked = false')
     && str_contains($script, 'source.disabled = !shorten.checked'));
