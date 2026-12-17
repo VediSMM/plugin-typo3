@@ -30,7 +30,11 @@ final class SubmissionService
             ContentMapper::fromPage($page, $selection)->toArray(),
             Idempotency::forAction($this->installId, 'pages', $uid, $version, 'draft'),
         );
-        $postId = (int) ($draftResponse['body']['data']['id'] ?? 0);
+        $data = $draftResponse['body']['data'] ?? [];
+        $postId = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$postId || ($data['status'] ?? '') !== 'draft') {
+            throw new RuntimeException('vedismm_invalid_response');
+        }
         $postVersion = (int) ($draftResponse['body']['data']['version'] ?? 1);
         $auditRequestId = $draftResponse['headers']['Request-Id'] ?? null;
         $result = [

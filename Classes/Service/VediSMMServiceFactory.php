@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace VediSMM\Typo3\Service;
 
 use RuntimeException;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\RequestFactory;
 
@@ -16,10 +17,20 @@ final class VediSMMServiceFactory
     ) {
     }
 
+    public function isConfigured(): bool
+    {
+        return $this->token() !== '';
+    }
+
+    private function token(): string
+    {
+        return trim((string) (getenv('VEDISMM_API_TOKEN') ?: ($this->settings()['apiToken'] ?? '')));
+    }
+
     public function createGateway(): VediSMMGateway
     {
         $settings = $this->settings();
-        $token = trim((string) ($settings['apiToken'] ?? ''));
+        $token = $this->token();
         if ($token === '') {
             throw new RuntimeException('vedismm_token_not_configured');
         }
@@ -46,7 +57,11 @@ final class VediSMMServiceFactory
     /** @return array<string,mixed> */
     private function settings(): array
     {
-        $settings = $this->extensionConfiguration->get('vedismm');
+        try {
+            $settings = $this->extensionConfiguration->get('vedismm');
+        } catch (ExtensionConfigurationExtensionNotConfiguredException) {
+            return [];
+        }
 
         return is_array($settings) ? $settings : [];
     }

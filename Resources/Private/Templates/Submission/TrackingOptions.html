@@ -1,9 +1,31 @@
-<form action="{submitUrl}" method="post" data-vedismm-tracking-form>
+<f:layout name="Module" />
+<f:section name="Content">
+<h1><img src="{f:uri.resource(path: 'Icons/Extension.png', extensionName: 'Vedismm')}" width="28" height="28" alt="" /> <f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:module.title" /></h1>
+<p><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:module.description" /></p>
+<f:if condition="!{configured}">
+    <div class="alert alert-warning">
+        <f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:setup" />
+        <a href="https://vedismm.ru/app/api" target="_blank" rel="noopener noreferrer"><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:button.api" /></a>
+    </div>
+</f:if>
+<f:if condition="!{pageId}">
+    <p class="alert alert-info"><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:page" /></p>
+</f:if>
+<f:if condition="{configured} && {pageId}">
+<form action="{submitUrl}" method="post" data-vedismm-tracking-form
+    data-sending="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:sending')}"
+    data-ready="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:ready')}"
+    data-failed="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:failed')}"
+    data-token="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:token')}"
+    data-scope="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:scope')}"
+    data-setup="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:setup')}"
+    data-content="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:content')}"
+    data-page="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:page')}"
+    data-denied="{f:translate(key: 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:denied')}"
+>
     <input type="hidden" name="page_id" value="{pageId}">
-
-    <p><a href="https://vedismm.ru/app/accounts">Connected accounts</a> · <a href="https://vedismm.ru/app/calendar">Calendar</a> · <a href="https://vedismm.ru/app/calendar/import">Import CSV</a></p>
-<fieldset class="form-section">
-        <legend><f:translate key="tracking.legend" /></legend>
+    <fieldset class="form-section mb-3">
+        <legend><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:tracking.legend" /></legend>
 
         <div class="form-check">
             <input
@@ -16,12 +38,12 @@
                 data-vedismm-shorten-links
             >
             <label class="form-check-label" for="vedismm-shorten-links">
-                <f:translate key="tracking.shorten.label" />
+                <f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:tracking.shorten.label" />
             </label>
-            <p class="form-text" id="vedismm-shorten-links-help">
-                <f:translate key="tracking.shorten.help" />
-            </p>
         </div>
+        <p class="form-text text-body-secondary mb-3" id="vedismm-shorten-links-help">
+            <f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:tracking.shorten.help" />
+        </p>
 
         <div class="form-check">
             <input
@@ -35,15 +57,24 @@
                 disabled
             >
             <label class="form-check-label" for="vedismm-add-source">
-                <f:translate key="tracking.source.label" />
+                <f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:tracking.source.label" />
             </label>
-            <p class="form-text" id="vedismm-add-source-help">
-                <f:translate key="tracking.source.help" />
-            </p>
         </div>
+        <p class="form-text text-body-secondary mb-3" id="vedismm-add-source-help">
+            <f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:tracking.source.help" />
+        </p>
     </fieldset>
 
-    <button class="btn btn-primary" type="submit">
-        <f:translate key="button.send" />
+    <button class="btn btn-primary" type="submit" disabled>
+        <f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:button.send" />
     </button>
+    <p class="mt-3" role="status" aria-live="polite"></p>
+    <a class="btn btn-default" data-draft-link hidden target="_blank" rel="noopener noreferrer"><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:button.open" /></a>
 </form>
+</f:if>
+<p class="mt-3">
+    <a href="https://vedismm.ru/app/calendar" target="_blank" rel="noopener noreferrer"><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:calendar" /></a> ·
+    <a href="https://vedismm.ru/app/accounts" target="_blank" rel="noopener noreferrer"><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:accounts" /></a> ·
+    <a href="https://vedismm.ru/app/calendar/import" target="_blank" rel="noopener noreferrer"><f:translate key="LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:import" /></a>
+</p>
+</f:section>

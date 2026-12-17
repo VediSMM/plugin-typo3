@@ -42,21 +42,23 @@ final class PageDataProvider
 
         $contentQuery = $this->connectionPool->getQueryBuilderForTable('tt_content');
         $contentRows = $contentQuery
-            ->select('header', 'bodytext')
+            ->select('header', 'bodytext', 'tstamp')
             ->from('tt_content')
             ->where($contentQuery->expr()->eq(
                 'pid',
                 $contentQuery->createNamedParameter($pageId, ParameterType::INTEGER),
-            ))
+            ), $contentQuery->expr()->eq('sys_language_uid', $contentQuery->createNamedParameter(0, ParameterType::INTEGER)))
             ->orderBy('sorting')
             ->executeQuery()
             ->fetchAllAssociative();
 
         $sections = [];
+        $timestamp = (int) ($page['tstamp'] ?? 1);
         foreach ($contentRows as $contentRow) {
             if (!is_array($contentRow)) {
                 continue;
             }
+            $timestamp = max($timestamp, (int) ($contentRow['tstamp'] ?? 0));
             $section = array_filter([
                 Normalizer::text($contentRow['header'] ?? ''),
                 Normalizer::text($contentRow['bodytext'] ?? ''),
@@ -77,7 +79,7 @@ final class PageDataProvider
             'pid' => (int) ($page['pid'] ?? 0),
             'title' => (string) ($page['title'] ?? ''),
             'slug' => (string) ($page['slug'] ?? ''),
-            'tstamp' => (int) ($page['tstamp'] ?? 1),
+            'tstamp' => $timestamp,
             'bodytext' => implode("\n\n", $sections),
             'site_url' => $siteUrl,
         ];

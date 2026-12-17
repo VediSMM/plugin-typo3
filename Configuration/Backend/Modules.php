@@ -10,7 +10,7 @@ return [
         'position' => ['after' => 'web_list'],
         'access' => 'admin',
         'path' => '/module/web/vedismm',
-        'iconIdentifier' => 'actions-share-alt',
+        'icon' => 'EXT:vedismm/Resources/Public/Icons/Extension.png',
         'labels' => [
             'title' => 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:module.title',
             'description' => 'LLL:EXT:vedismm/Resources/Private/Language/locallang.xlf:module.description',

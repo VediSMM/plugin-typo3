@@ -1,17 +1,5 @@
-# VediSMM — TYPO3 pages to social media drafts
+# VediSMM for TYPO3 1.3.0
 
-VediSMM connects TYPO3 editorial content with social media publishing. Editors can send page copy to VediSMM drafts, then publish or schedule through connected VediSMM accounts.
+Backend administrators can draft a post from a saved page. VediSMM receives the title, default-language text blocks and a link if the site base URL is absolute. Saving in TYPO3 does not send anything. Choose networks and publication time in your VediSMM workspace.
 
-## Highlights
-
-- Map TYPO3 page title, body text and slug to VediSMM draft input.
-- Version-aware idempotency keys based on `pages.uid` and `tstamp`.
-- Backend permission and CSRF checks.
-- English and Russian localization files.
-- Package checks for TYPO3 Extension Repository uploads.
-
-## Requirements
-
-This extension requires a VediSMM account and a personal access token. VediSMM is an external service used to schedule and publish social media content.
-
-Marketplace URL: [TYPO3 Extension Repository](https://extensions.typo3.org/).
+A VediSMM account and API token are required. Includes Russian and English controls, optional link shortening and network attribution.

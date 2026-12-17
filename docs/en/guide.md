@@ -1,47 +1,24 @@
-# VediSMM for TYPO3
+# VediSMM for TYPO3 1.3.0
 
-VediSMM for TYPO3 sends page content to VediSMM as social media drafts. Editors can reuse TYPO3 page copy and pass it to VediSMM publishing workflows with version-aware idempotency.
+Backend administrators can draft a post from a saved page. VediSMM receives the title, default-language text blocks and a link if the site base URL is absolute. Saving in TYPO3 does not send anything. Choose networks and publication time in your VediSMM workspace.
 
-## Requirements
+## Connect
 
-- TYPO3 12.4 LTS or TYPO3 13.
-- PHP 8.1 or newer.
-- A VediSMM account and a personal access token with `posts:write`, `posts:publish`, `accounts:read`, and `groups:read` scopes.
+Create a token with `posts:write` in your [VediSMM account](https://vedismm.ru/app/api). Have your server administrator set `VEDISMM_API_TOKEN` in the PHP web process environment. Restart PHP if needed. Keep the token out of source files and editor fields.
 
-## Installation
+1. For a classic TYPO3 12.4–13.4 installation, extract `vedismm-typo3-1.3.0.zip` into `typo3conf/ext/`. Check that `typo3conf/ext/vedismm/ext_emconf.php` exists. Activate `vedismm` in Extensions and flush the cache.
+2. Sign in as a backend administrator. Open Web → VediSMM and select a page in the page tree. Set an absolute site base URL to include a link.
 
-1. Build or download `vedismm-typo3-1.1.0.zip`.
-2. Install it through Extension Manager or Composer as `vedismm/plugin-typo3`.
-3. Configure the API base URL as `https://vedismm.ru/api/v1`.
-4. Store the personal access token in extension settings.
+Select link options and click **Create draft in VediSMM**. Once confirmed, click **Open draft**. Check the text and URL before publishing.
 
-Official marketplace: [TYPO3 Extension Repository](https://extensions.typo3.org/).
+## Links
 
-## Security notes
+Both checkboxes start off. **Shorten links** creates a separate URL per network. **Add network source** requires shortening and resets when shortening is disabled. The original content is unchanged.
 
-Backend submit actions require a TYPO3 backend user and CSRF token. API tokens are excluded from site configuration exports via the extension settings store.
+If `utm_source` is absent or empty, VediSMM adds `utm_source=<network>` and preserves `utm_term`. Otherwise it keeps the existing source and replaces every existing `utm_term` with a single `utm_term=<network>`, adding one if needed. Other parameters, their order, encoding and the fragment stay intact.
 
-## Tracking Links
+## Troubleshooting
 
-The VediSMM backend module contains native **Shorten links** and **Add network
-source** checkboxes. Both default to off. The source control is disabled and
-cleared while shortening is off, and server mapping repeats that dependency
-check. Values are sent only under `options.tracking`; the extension neither
-rewrites page URLs nor stores generated-link state. The form action is built by
-TYPO3's backend `UriBuilder`, and the backend route dispatcher validates its
-native route token before the submission controller is invoked.
+Check that the PHP web process can access the environment variable. If access is denied, check the token expiry and `posts:write` permission. To rotate it, update the environment and revoke the previous token. If a response was lost, check the [calendar](https://vedismm.ru/app/calendar) before retrying. Requests to `https://vedismm.ru/api/v1/posts` include an idempotency key for the saved version.
 
-VediSMM creates a separate short link for each target network. With source
-attribution enabled, if a non-empty `utm_source` is absent, VediSMM adds
-`utm_source=<network>` and preserves an existing `utm_term`. If `utm_source`
-exists, VediSMM preserves it and replaces every existing `utm_term` (or adds
-one) with exactly one `utm_term=<network>`. Other query parameters, encoded
-values, their order, and the fragment remain unchanged.
-
-## Calendar readiness and CSV import
-
-Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to review which scheduled destinations may need attention. Use [CSV import](https://vedismm.ru/app/calendar/import) for full content plans. This integration continues to send individual CMS entries.
-
-If VediSMM reports an inactive social account, open [Connected accounts](https://vedismm.ru/app/accounts), confirm the affected destination, and reconnect it if requested. Then recheck the calendar or recover only copies that VediSMM confirmed were skipped. An invalid integration API token or missing API scope is corrected in the CMS configuration, while a temporary social-network outage should be checked again later. The integration does not retry already delivered posts.
-
-For a custom batch integration, use the [REST API reference](https://vedismm.ru/docs/api) to preview the calendar import and confirm the validated plan separately.
+[Connected accounts](https://vedismm.ru/app/accounts) · [CSV import](https://vedismm.ru/app/calendar/import) · [API reference](https://vedismm.ru/docs/api)

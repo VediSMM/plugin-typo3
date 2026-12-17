@@ -117,6 +117,8 @@ final class Typo3TestSite
 
 require __DIR__ . '/bootstrap.php';
 
+putenv('VEDISMM_API_TOKEN');
+
 $calls = [];
 $transport = static function (array $request) use (&$calls): array {
     $calls[] = $request;
@@ -231,6 +233,7 @@ if (class_exists($factoryClass)) {
 typo3_check('configured TYPO3 DI graph reaches HTTP with token, install ID and nested tracking',
     ($diRequests[0]['uri'] ?? null) === 'https://api.example.test/v1/posts'
     && ($diRequests[0]['method'] ?? null) === 'POST'
+    && ($diRequests[0]['options']['allow_redirects'] ?? true) === false
     && ($diRequests[0]['options']['headers']['Authorization'] ?? null) === 'Bearer extension-token'
     && ($diRequests[0]['options']['headers']['Idempotency-Key'] ?? null) === 'cms:typo3-configured:pages:55:11:draft'
     && ($diRequests[0]['options']['json']['options']['tracking'] ?? null) === ['shorten_links' => true, 'add_source' => true]
@@ -277,7 +280,7 @@ if (class_exists($pageProviderClass)) {
             ]],
             'tt_content' => [
                 ['header' => 'First section', 'bodytext' => '<p>First body</p>'],
-                ['header' => '', 'bodytext' => '<p>Second body</p>'],
+                ['header' => '', 'bodytext' => '<p>Second body</p>', 'tstamp' => 1784595800],
             ],
         ]),
         new \TYPO3\CMS\Core\Site\SiteFinder('https://example.test/'),
@@ -289,7 +292,7 @@ if (class_exists($pageProviderClass)) {
             'pid' => 1,
             'title' => 'Selected page',
             'slug' => '/selected-page',
-            'tstamp' => 1784595600,
+            'tstamp' => 1784595800,
             'bodytext' => "First section\nFirst body\n\nSecond body",
             'site_url' => 'https://example.test/',
         ],
@@ -329,5 +332,23 @@ typo3_check('submit endpoint reloads page data instead of trusting hidden conten
     str_contains($controllerSource, 'PageDataProvider')
     && str_contains($controllerSource, "['page_id']")
     && str_contains($controllerSource, '->load('));
+
+
+foreach ([[], ['id' => 0, 'status' => 'draft'], ['id' => 13, 'status' => 'published'], ['id' => 13]] as $data) {
+    $malformed = new \VediSMM\Typo3\Service\SubmissionService(
+        new \VediSMM\Typo3\Service\VediSMMGateway(
+            'fixture',
+            'https://example.test',
+            static fn (array $request): array => ['status' => 201, 'body' => ['data' => $data]],
+        ),
+        'fixture',
+    );
+    try {
+        $malformed->submitPage([], [], ['has_permission' => true, 'csrf_valid' => true]);
+        typo3_check('reject unconfirmed draft', false);
+    } catch (RuntimeException $exception) {
+        typo3_check('reject unconfirmed draft', $exception->getMessage() === 'vedismm_invalid_response');
+    }
+}
 
 typo3_finish();

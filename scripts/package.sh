@@ -4,11 +4,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vedismm-typo3-package.XXXXXX")"
 DIST_DIR="$ROOT/dist"
-ZIPBALL="$DIST_DIR/vedismm-typo3-1.2.0.zip"
+ZIPBALL="$DIST_DIR/vedismm-typo3-1.3.0.zip"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 required_files=(
   "composer.json"
+  "Resources/Public/Icons/Extension.png"
   "ext_emconf.php"
   "Configuration/Services.yaml"
   "Configuration/Backend/Modules.php"
@@ -47,12 +48,12 @@ grep -q 'VediSMM account' "$ROOT/marketplace/en/listing.md" || fail "listing mis
 
 mkdir -p "$BUILD_DIR/vedismm" "$DIST_DIR"
 rm -f "$ZIPBALL"
-cp "$ROOT/composer.json" "$ROOT/ext_emconf.php" "$BUILD_DIR/vedismm/"
-cp -R "$ROOT/Classes" "$ROOT/Configuration" "$ROOT/Resources" "$BUILD_DIR/vedismm/"
+cp "$ROOT/LICENSE" "$ROOT/README.md" "$ROOT/README.ru.md" "$ROOT/composer.json" "$ROOT/ext_emconf.php" "$BUILD_DIR/vedismm/"
+cp -R "$ROOT/docs" "$ROOT/Classes" "$ROOT/Configuration" "$ROOT/Resources" "$BUILD_DIR/vedismm/"
 
 (
   cd "$BUILD_DIR"
-  zip -qr "$ZIPBALL" vedismm
+  zip -qrX "$ZIPBALL" vedismm -x "*/.DS_Store" "*/._*"
 )
 
 entries="$(zipinfo -1 "$ZIPBALL")"

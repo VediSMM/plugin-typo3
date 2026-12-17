@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'VediSMM',
-    'description' => 'Send TYPO3 page content to VediSMM drafts and publish queues.',
+    'description' => 'Create a VediSMM draft from a saved TYPO3 page.',
     'category' => 'module',
     'author' => 'VediSMM',
     'author_email' => 'support@vedismm.ru',
     'state' => 'stable',
     'clearCacheOnLoad' => true,
-    'version' => '1.2.0',
+    'version' => '1.3.0',
     'constraints' => [
         'depends' => [
             'typo3' => '12.4.0-13.4.99',

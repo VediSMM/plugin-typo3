@@ -128,7 +128,7 @@ typo3_check('idempotency key uses TYPO3 table uid and tstamp',
 $controllerSource = (string) file_get_contents($root . '/Classes/Controller/SubmissionController.php');
 $formControllerSource = (string) file_get_contents($root . '/Classes/Controller/TrackingOptionsController.php');
 typo3_check('controller leaves CSRF validation to TYPO3 backend routing',
-    str_contains($controllerSource, 'assertBackendAccess')
+    str_contains($controllerSource, '->isAdmin()')
     && str_contains($controllerSource, 'BackendUserAuthentication')
     && str_contains($formControllerSource, "buildUriFromRoute('vedismm_submit_page')")
     && !str_contains($controllerSource, 'csrfToken'));

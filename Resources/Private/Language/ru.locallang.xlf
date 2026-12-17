@@ -1,38 +1,94 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <xliff version="1.2">
-  <file source-language="en" target-language="ru" datatype="plaintext" original="messages" date="2026-07-21T00:00:00Z">
+  <file source-language="en" datatype="plaintext" original="messages" target-language="ru">
     <body>
       <trans-unit id="module.title">
         <source>VediSMM</source>
-        <target>VediSMM</target>
+        <target>ВедиSMM</target>
       </trans-unit>
       <trans-unit id="module.description">
-        <source>Send TYPO3 page content to VediSMM drafts.</source>
-        <target>Отправляйте страницы TYPO3 в черновики VediSMM.</target>
+        <source>Create a draft from the saved title, text and link in the default language. Choose when to publish in VediSMM.</source>
+        <target>В черновик попадут сохранённые заголовок, текст и ссылка на основном языке сайта. Публикацию вы настроите в кабинете.</target>
       </trans-unit>
       <trans-unit id="button.send">
-        <source>Send to VediSMM</source>
-        <target>Отправить в VediSMM</target>
+        <source>Create draft in VediSMM</source>
+        <target>Создать черновик в ВедиSMM</target>
+      </trans-unit>
+      <trans-unit id="button.open">
+        <source>Open draft</source>
+        <target>Открыть черновик</target>
+      </trans-unit>
+      <trans-unit id="button.api">
+        <source>Get an API token</source>
+        <target>Получить токен API</target>
       </trans-unit>
       <trans-unit id="tracking.legend">
-        <source>Tracking links</source>
-        <target>Трекинговые ссылки</target>
+        <source>Links</source>
+        <target>Ссылки</target>
       </trans-unit>
       <trans-unit id="tracking.shorten.label">
         <source>Shorten links</source>
         <target>Сокращать ссылки</target>
       </trans-unit>
-      <trans-unit id="tracking.shorten.help">
-        <source>Create a separate short link for each target network.</source>
-        <target>Создавать отдельную короткую ссылку для каждой целевой соцсети.</target>
-      </trans-unit>
       <trans-unit id="tracking.source.label">
         <source>Add network source</source>
-        <target>Добавлять источник-соцсеть</target>
+        <target>Добавлять источник площадки</target>
+      </trans-unit>
+      <trans-unit id="tracking.shorten.help">
+        <source>Create a separate short link for each network.</source>
+        <target>Для каждой соцсети будет своя короткая ссылка.</target>
       </trans-unit>
       <trans-unit id="tracking.source.help">
-        <source>Requires shortening. If utm_source is absent, add utm_source=&lt;network&gt; and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=&lt;network&gt;.</source>
-        <target>Требует сокращения. Если utm_source отсутствует, добавить utm_source=&lt;network&gt; и сохранить существующий utm_term. Если utm_source уже есть, сохранить его и заменить либо добавить один utm_term=&lt;network&gt;.</target>
+        <source>Tag shortened links with the network that brought the reader to your site.</source>
+        <target>При сокращении отметим в ссылке, из какой соцсети пришёл читатель.</target>
+      </trans-unit>
+      <trans-unit id="accounts">
+        <source>Connected accounts</source>
+        <target>Подключённые аккаунты</target>
+      </trans-unit>
+      <trans-unit id="calendar">
+        <source>Calendar</source>
+        <target>Календарь</target>
+      </trans-unit>
+      <trans-unit id="import">
+        <source>Import CSV</source>
+        <target>Импорт CSV</target>
+      </trans-unit>
+      <trans-unit id="page">
+        <source>Choose a visible page in the page tree.</source>
+        <target>Выберите доступную страницу в дереве сайта.</target>
+      </trans-unit>
+      <trans-unit id="setup">
+        <source>Set VEDISMM_API_TOKEN on the server with posts:write permission. Then reload this page.</source>
+        <target>Задайте на сервере VEDISMM_API_TOKEN с правом posts:write и обновите страницу.</target>
+      </trans-unit>
+      <trans-unit id="token">
+        <source>VediSMM rejected the token. Replace it on the server.</source>
+        <target>ВедиSMM отклонил токен. Замените его на сервере.</target>
+      </trans-unit>
+      <trans-unit id="scope">
+        <source>Check the posts:write permission on your VediSMM token.</source>
+        <target>Проверьте право posts:write у токена ВедиSMM.</target>
+      </trans-unit>
+      <trans-unit id="content">
+        <source>Check the length of the text and the page URL, save and try again.</source>
+        <target>Проверьте длину текста и адрес страницы. Сохраните изменения и повторите попытку.</target>
+      </trans-unit>
+      <trans-unit id="denied">
+        <source>Sign in as an administrator and reload this page.</source>
+        <target>Войдите как администратор и обновите страницу.</target>
+      </trans-unit>
+      <trans-unit id="failed">
+        <source>Creation was not confirmed. Check your drafts in VediSMM before trying again.</source>
+        <target>ВедиSMM не подтвердил создание. Перед повторной попыткой проверьте черновики в кабинете.</target>
+      </trans-unit>
+      <trans-unit id="sending">
+        <source>Creating draft…</source>
+        <target>Создаём черновик…</target>
+      </trans-unit>
+      <trans-unit id="ready">
+        <source>Draft ready. Nothing was published to social networks.</source>
+        <target>Черновик готов. В соцсетях ничего не опубликовано.</target>
       </trans-unit>
     </body>
   </file>

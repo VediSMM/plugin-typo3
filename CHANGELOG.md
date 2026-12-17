@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0] - 2026-12-17
+
+- Render the backend module in the TYPO3 layout and keep draft responses in the form.
+- Localize the editor, add the VediSMM icon, and link to confirmed drafts.
+- Read VEDISMM_API_TOKEN on the server, limit the form to drafts, and show setup and error guidance.
+
 ## [1.2.0] - 2026-12-03
 
 - Link to the VediSMM calendar, CSV import and connected accounts in the CMS documentation.
