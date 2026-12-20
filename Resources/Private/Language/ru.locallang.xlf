@@ -90,6 +90,10 @@
         <source>Draft ready. Nothing was published to social networks.</source>
         <target>Черновик готов. В соцсетях ничего не опубликовано.</target>
       </trans-unit>
+      <trans-unit id="audience">
+        <source>View audience report</source>
+        <target>Открыть отчёт об аудитории</target>
+      </trans-unit>
       <trans-unit id="vk.button">
         <source>VK “Message community” button</source>
         <target>Кнопка ВК «Написать сообществу»</target>

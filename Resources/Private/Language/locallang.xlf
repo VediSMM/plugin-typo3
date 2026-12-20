@@ -68,6 +68,9 @@
       <trans-unit id="ready">
         <source>Draft ready. Nothing was published to social networks.</source>
       </trans-unit>
+      <trans-unit id="audience">
+        <source>View audience report</source>
+      </trans-unit>
       <trans-unit id="vk.button">
         <source>VK “Message community” button</source>
       </trans-unit>
