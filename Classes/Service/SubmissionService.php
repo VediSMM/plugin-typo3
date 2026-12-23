@@ -26,10 +26,24 @@ final class SubmissionService
         $this->assertAuthorized($context);
         $uid = (int) ($page['uid'] ?? 0);
         $version = (int) ($page['tstamp'] ?? 1);
+        // Only a draft may acquire a destination without an explicit selection.
+        $account = getenv('VEDISMM_VK_ACCOUNT_ID');
+        $accountKey = '';
+        if ($account !== false && $account !== '') {
+            $ids = $selection['account_ids'] ?? [];
+            if (!preg_match('/^[1-9][0-9]{0,9}$/D', $account) || (string) (int) $account !== $account || (int) $account > 4294967295
+                || !empty($selection['group_ids'])
+                || ($ids !== [(int) $account] && $ids !== [$account]
+                    && ($ids !== [] || ($context['action'] ?? 'draft') !== 'draft'))) {
+                throw new RuntimeException('community_token_restricted', 403);
+            }
+            $selection['account_ids'] = [(int) $account];
+            $accountKey = ':vk-' . $account;
+        }
         $input = ContentMapper::fromPage($page, $selection)->toArray();
         $draftResponse = $this->gateway->createDraft(
             $input,
-            Idempotency::forAction($this->installId, 'pages', $uid, $version, 'draft')
+            Idempotency::forAction($this->installId, 'pages', $uid, $version, 'draft') . $accountKey
                 . (!empty($input['vk_message_button']) ? ':vk-message' : ''),
         );
         $data = $draftResponse['body']['data'] ?? [];
@@ -46,7 +60,7 @@ final class SubmissionService
         ];
 
         if (($context['action'] ?? 'draft') === 'publish') {
-            $publishResponse = $this->gateway->publish($postId, $postVersion, Idempotency::forAction($this->installId, 'pages', $uid, $version, 'publish'));
+            $publishResponse = $this->gateway->publish($postId, $postVersion, Idempotency::forAction($this->installId, 'pages', $uid, $version, 'publish') . $accountKey);
             $result['job_id'] = (int) ($publishResponse['body']['data']['id'] ?? 0);
             $result['status'] = $publishResponse['body']['data']['status'] ?? 'queued';
             $result['audit']['request_id'] = $publishResponse['headers']['Request-Id'] ?? $auditRequestId;
