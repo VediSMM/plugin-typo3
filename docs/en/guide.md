@@ -1,4 +1,4 @@
-# VediSMM for TYPO3 1.6.0
+# VediSMM for TYPO3 1.7.0
 
 Backend administrators can draft a post from a saved page. VediSMM receives the title, default-language text blocks and a link if the site base URL is absolute. Saving in TYPO3 does not send anything. Choose networks and publication time in your VediSMM workspace.
 
@@ -6,7 +6,7 @@ Backend administrators can draft a post from a saved page. VediSMM receives the 
 
 Create a token with `posts:write` in your [VediSMM account](https://vedismm.ru/app/api). Have your server administrator set `VEDISMM_API_TOKEN` in the PHP web process environment. Restart PHP if needed. Keep the token out of source files and editor fields.
 
-1. For a classic TYPO3 12.4–13.4 installation, extract `vedismm-typo3-1.6.0.zip` into `typo3conf/ext/`. Check that `typo3conf/ext/vedismm/ext_emconf.php` exists. Activate `vedismm` in Extensions and flush the cache.
+1. For a classic TYPO3 12.4–13.4 installation, extract `vedismm-typo3-1.7.0.zip` into `typo3conf/ext/`. Check that `typo3conf/ext/vedismm/ext_emconf.php` exists. Activate `vedismm` in Extensions and flush the cache.
 2. Sign in as a backend administrator. Open Web → VediSMM and select a page in the page tree. Set an absolute site base URL to include a link.
 
 Select link options and click **Create draft in VediSMM**. Once confirmed, click **Open draft**. Check the text and URL before publishing.
@@ -47,4 +47,8 @@ Create a draft and check its destination in VediSMM. This setting fills an empty
 All integration sessions and tokens in a workspace share 120 requests per minute and 3000 per hour. On HTTP 429, wait for `Retry-After`. [Access rules and examples](https://vedismm.ru/docs/api#vk-community-token)
 
 For Threads, check the individual destination in VediSMM. If sign-in has expired, reconnect through OAuth. Verify uncertain delivery in the profile before retrying.
+
+## RSS and Atom
+
+Open RSS setup in the plugin and sign in as the workspace owner. Verify the public HTTPS feed URL, destinations and examples. Start in draft mode. Disable automatic plugin submissions for the same content to prevent duplicates. Manage feeds at https://vedismm.ru/app/rss.
 <!-- vedismm:end -->

@@ -77,6 +77,12 @@
       <trans-unit id="vk.help">
         <source>Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.</source>
       </trans-unit>
+      <trans-unit id="rss">
+        <source>Connect an RSS feed</source>
+      </trans-unit>
+      <trans-unit id="rss.help">
+        <source>Use the public RSS link from your TYPO3 news list. To avoid duplicates, do not send the same posts through the plugin.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

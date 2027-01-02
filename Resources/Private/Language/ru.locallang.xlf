@@ -102,6 +102,14 @@
         <source>Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.</source>
         <target>В черновике ВедиSMM выберите сообщество, подключённое через VK ID, включите сообщения в ВК и добавьте от 1 до 10 фото.</target>
       </trans-unit>
+      <trans-unit id="rss">
+        <source>Connect an RSS feed</source>
+        <target>Подключить RSS</target>
+      </trans-unit>
+      <trans-unit id="rss.help">
+        <source>Use the public RSS link from your TYPO3 news list. To avoid duplicates, do not send the same posts through the plugin.</source>
+        <target>Скопируйте публичную ссылку RSS со страницы списка новостей TYPO3. Чтобы избежать дублей, не отправляйте те же публикации через плагин.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
